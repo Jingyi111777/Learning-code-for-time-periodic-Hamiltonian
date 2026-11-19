@@ -1,0 +1,69 @@
+{
+  "code_version": "2026.11.19-github.1",
+  "input_mode": "archived",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "pillow": "13.0.0",
+    "font": "Liberation Serif"
+  },
+  "figures": {
+    "single_qubit_coefficient_bars.png": {
+      "number": 2,
+      "sha256": "0da8ecf6fd67bba98d90a76c9244e1a7ab5bf28a1a9284ed77e91446fa746121",
+      "inputs": [
+        {
+          "path": "1-qubit/results.json",
+          "sha256": "248b948263e699d18d94dec6e5b55c5afecb4c0aec525afe5a1153d282c2f054"
+        }
+      ]
+    },
+    "three_qubit_frequency_bars.png": {
+      "number": 3,
+      "sha256": "25853b6ac726a4323e2240e5016797e806d30f08eab6b4fe06b08b2b61ffb6ef",
+      "inputs": [
+        {
+          "path": "3-qubits/results_detuned.json",
+          "sha256": "c3ed9c2ec7fd04de2cc4e71b8961c028f1e3a16463335e1d5351189992e555bf"
+        }
+      ]
+    },
+    "three_qubit_coefficient_bars.png": {
+      "number": 4,
+      "sha256": "4fd34c8a461889c86b7bf8b5c20ff891efaa63619ba7fe2c9efb0dc07783e14d",
+      "inputs": [
+        {
+          "path": "3-qubits/results_detuned.json",
+          "sha256": "c3ed9c2ec7fd04de2cc4e71b8961c028f1e3a16463335e1d5351189992e555bf"
+        }
+      ]
+    },
+    "three_qubit_attenuation_curves.png": {
+      "number": 5,
+      "sha256": "b2c97c139b90c0f296cfe8b9df99828e2463b6623ab673010fb2582f0703f47e",
+      "inputs": [
+        {
+          "path": "3-qubits/lambda_three_results_detuned/details.json",
+          "sha256": "100b671ada8ef60759959fd3f67bc40c0bb521b1f3c6d886c8aba15a0fdbf24a"
+        },
+        {
+          "path": "3-qubits/lambda_three_results_detuned/summary.csv",
+          "sha256": "85c77344ae84931739af82cbc58512b7b6e787bd8367983d3704b2b632037003"
+        },
+        {
+          "path": "3-qubits/lambda_three_results_detuned/trials.csv",
+          "sha256": "24d77e2af7e4211377328095cd068156c95ee17fc0de2667371bc70ca4096058"
+        }
+      ],
+      "error_bars": "sample standard deviation (ddof=1); conditional on shared preliminary estimates",
+      "panels": {
+        "a": "relative frequency error and bound",
+        "b": "B relative error",
+        "c": "C relative error",
+        "d": "total frequency-search ESU evolution time"
+      }
+    }
+  }
+}

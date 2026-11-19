@@ -1,0 +1,282 @@
+# Learning the Structure and Parameters of Periodically Modulated Hamiltonians
+
+Code and numerical data accompanying the manuscript by Chunxia Li, Changhao Yi, and Yongping Zhang. The examples recover Pauli support from short-time Bell sampling, estimate coefficients using finite-shot Ramsey measurements, learn modulation frequencies using QSP–BBHT search, and refine the coefficients using the recovered frequencies.
+
+## Repository contents
+
+| Path | Contents |
+|---|---|
+| `1-qubit/` | Single-qubit learning code, validation tests and saved numerical results. |
+| `3-qubits/` | Three-qubit learning code, hierarchical support recovery, attenuation scans, tests and saved results. |
+| `plotting/` | Functions used to generate the paper figures. |
+| `figures/` | Figures 2–5 in PNG, PDF and SVG, coefficient-error tables and figure provenance. |
+| `reproduce_figures.py` | Generate all four paper figures from saved results, or rerun the simulations first. |
+| `plot_figure3.py` | Generate Figure 3 independently. |
+| `test_paper_data.py` | Check plotted statistics against the saved numerical results and verify figure generation. |
+| `requirements.txt` | Pinned Python dependencies. |
+| `VERSION` | Source version identifier read by the plotting scripts. |
+| `.gitignore` | Excludes Python caches, virtual environments, console logs and temporary reproduction folders. |
+
+The single-qubit folder is named **`1-qubit`**, without a space. Keep this directory structure: the plotting scripts locate their inputs relative to the repository root. Editing records, manuscript replacement snippets and console logs are not part of this repository package.
+
+## Installation
+
+Use Python 3.12. The reference numerical environment used Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8 and Pillow 13.0.0.
+
+From the directory containing this README, install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Unless stated otherwise, **all commands below are run from this repository root**. JSON data, CSV data and paper figures should be committed along with the code; `.gitignore` does not exclude them.
+
+## Generate Figures 2–5
+
+Use the supplied numerical results:
+
+```bash
+python reproduce_figures.py
+```
+
+The command creates all four figures in `figures/` and prints the absolute path of each generated PNG. Each figure also has PDF and SVG versions.
+
+| Figure | Filename stem | Content |
+|---|---|---|
+| 2 | `single_qubit_coefficient_bars` | Single-qubit coefficient relative errors and theoretical relative bounds; errors before and after refinement. |
+| 3 | `three_qubit_frequency_bars` | Three-qubit frequency estimates, absolute errors and corresponding bounds. |
+| 4 | `three_qubit_coefficient_bars` | Three-qubit coefficient relative errors and bounds; errors before and after refinement. |
+| 5 | `three_qubit_attenuation_curves` | Frequency/coefficient relative errors and total frequency-search ESU time versus attenuation. |
+
+To regenerate only Figure 3:
+
+```bash
+python plot_figure3.py
+# Equivalent selection through the main entry point:
+python reproduce_figures.py --figures 3
+```
+
+The standalone Figure 3 command accepts `--input` and `--output-dir`. Select any subset with `--figures`, for example `--figures 2 4`. The option `--skip-attenuation` generates Figures 2–4 only.
+
+### Inputs used by the plotting scripts
+
+| Figure | Default input |
+|---|---|
+| 2 | `1-qubit/results.json` |
+| 3 and 4 | `3-qubits/results_detuned.json` |
+| 5 | `3-qubits/lambda_three_results_detuned/details.json` (summary statistics), with `summary.csv` and `trials.csv` retained as supporting data. |
+
+The default plotting command **does not read `results.json` or `results_detuned.json` placed in the repository root**. Keep the authoritative data at the paths above. Running a learning script writes JSON; it does not automatically regenerate the paper figures.
+
+### Rerun simulations and generate figures
+
+```bash
+python reproduce_figures.py --rerun --output-dir reproduced_figures
+```
+
+This reruns both main examples and the eight-setting attenuation scan, then generates Figures 2–5. Fresh numerical outputs are saved under `reproduced_figures/simulation_results/`, without overwriting the supplied paper data. Each simulation process uses `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1`.
+
+The plotting command writes `figure_manifest.json` in its output folder, recording input/output hashes, the source version, plotting environment and font. Plots use unrounded numerical estimates. Liberation Serif is used when available; a DejaVu Serif fallback is reported otherwise. PDF and SVG are suitable for vector figure inclusion in the manuscript.
+
+## Measurement assumptions and error definitions
+
+The examples assume ideal Hamiltonian reshaping and ideal coherent ESU queries. Finite-control errors are not simulated; the manuscript treats them analytically.
+
+- Bell counts are generated by multinomial sampling from probabilities computed using short-time propagators.
+- Preliminary coefficient estimation and refinement use **$10^9$ simulated shots per Ramsey quadrature at each interrogation time** by default. This includes estimation of $A$ and parameter estimation within hierarchical support recovery.
+- Ramsey counts are sampled from binomial distributions. The sampled averages, rather than exact expectation values, are passed to the estimators. One pair of quadratures uses $2\times10^9$ preparations at a given interrogation time.
+- `--shots N` selects a different positive finite count. Exact-expectation Ramsey data (`shots=None`) are rejected.
+- Frequency learning uses ideal coherent ESU, numerically synthesized QSP filters and BBHT search. QSP interval checks use a sampling grid and a derivative bound in floating-point arithmetic.
+
+For a nonzero true parameter $\theta$, the relative error in percent is
+
+$$
+100\frac{|\widehat\theta-\theta|}{|\theta|},
+$$
+
+and the corresponding theoretical relative bound is
+
+$$
+100\frac{\epsilon_\theta}{|\theta|},
+$$
+
+where $\epsilon_\theta$ is the reported absolute bound. Both quantities use the same true-value magnitude. Simulator truth is used to generate data and score numerical results; it is not supplied as an unknown parameter to the estimators. Relative errors for a zero true coefficient are undefined and rejected by the coefficient plotting functions. Reported bounds retain their model assumptions and failure budgets; they are not standard deviations.
+
+Figures 2 and 4 have two panels: (a) refined actual relative errors in blue and theoretical relative bounds in yellow; (b) initial errors in gray and refined errors in blue. Both vertical axes are logarithmic. The plotted values are exported to `single_qubit_error_comparison.csv` and `three_qubit_error_comparison.csv` in the output folder. Figure 3 uses absolute frequency errors.
+
+## Single-qubit example
+
+The Hamiltonian is
+
+$$
+H_1(t)=AX+[B+C\cos(\omega t)]Z,
+$$
+
+with $(A,B,C,\omega)=(0.8,0.3,0.1,9.8)$. Structure learning uses 35 Bell windows and $10^7$ shots per window.
+
+Run the default example and save the result where Figure 2 expects it:
+
+```bash
+python 1-qubit/run_all.py --output 1-qubit/results.json
+```
+
+The supplied run recovers $\{X,Z\}$ and returns $\widehat\omega=9.73046875$ after 204 ESU queries, using a degree-17 QSP filter. Its refined coefficients are:
+
+| Coefficient | Estimate | Relative error |
+|---|---:|---:|
+| $A$ | 0.8000121544 | 0.001519% |
+| $B$ | 0.3000162451 | 0.005415% |
+| $C$ | 0.1003529719 | 0.352972% |
+
+The $A$ estimate is carried forward without further refinement. The refined errors lie within their reported bounds. These coefficient errors describe one statistical realization, not averages over the support-recovery trials. Increasing the shot count does not necessarily reduce every realized error in an individual run. `1-qubit/results_1e9.json` is an identical copy of the supplied default result for explicit shot-count identification.
+
+To run with another finite budget without replacing the default paper input:
+
+```bash
+python 1-qubit/run_all.py --shots 10000000000 --output 1-qubit/results_1e10.json
+```
+
+For a static $Z$ term:
+
+```bash
+python 1-qubit/run_all.py --c 0 --output 1-qubit/results_static.json
+```
+
+Classification uses preliminary Ramsey intervals and the prior $C=0$ or $|C|\ge C_{\min}$, with `--c-min` defaulting to 0.01. When only the static case is compatible, the workflow skips frequency search, refines $B$ with ordinary Ramsey measurements and records $\widehat C=0$, `omega_hat: null`, `status: "not_applicable"` and zero ESU queries. If both cases remain compatible, it reports that more precise preliminary estimates are needed.
+
+To repeat the 500-trial support check, enter the single-qubit folder, run the command, and return to the root:
+
+```bash
+cd 1-qubit
+python -c "import numpy as np; from structure_learning import learn_structure; seeds = np.random.default_rng(1234).integers(0, np.iinfo(np.int64).max, size=500); print(sum(learn_structure(seed=int(s), shots_per_window=10000000)['support'] == ['X', 'Z'] for s in seeds))"
+cd ..
+```
+
+The tested reference environment gives 500 exact support recoveries. This is an empirical result for this Hamiltonian and budget.
+
+## Three-qubit example
+
+The default `detuned` Hamiltonian is
+
+$$
+H_2(t)=\sum_{s\in\mathcal S}[B_s+C_s\cos(\omega_s t)]P_s.
+$$
+
+| Pauli string | $B_s$ | $C_s$ | $\omega_s$ |
+|---|---:|---:|---:|
+| XII | 0.7200 | 0.08000 | 1.037 |
+| IXX | 0.3600 | 0.04000 | 1.217 |
+| ZXY | 0.1450 | 0.01500 | 1.463 |
+
+The default `single-pass` mode starts from an empty support and uses 35 Bell windows with $2\times10^8$ shots per window.
+
+```bash
+python 3-qubits/run_all.py --frequency-case detuned --output 3-qubits/results_detuned.json
+```
+
+The supplied run uses 408, 204 and 68 ESU queries for XII, IXX and ZXY, respectively. Figures 3 and 4 use this $10^9$-shot Ramsey result.
+
+| Pauli term | Initial $B$ error | Refined $B$ error | Initial $C$ error | Refined $C$ error |
+|---|---:|---:|---:|---:|
+| XII | 0.08510% | 0.01225% | 0.9051% | 0.1655% |
+| IXX | 0.06133% | 0.01002% | 0.6064% | 0.4391% |
+| ZXY | 0.05610% | 0.01276% | 0.3922% | 0.009703% |
+
+These relative errors come from one realization. All refined-coefficient and frequency errors are within their corresponding reported bounds in this supplied run.
+
+Additional saved results in `3-qubits/` are `results_detuned_1e9.json` (an identical copy of the main result), `results_detuned_1e10.json` (a $10^{10}$-shot reference), `results.json` (a commensurate-frequency reference) and `results_detuned_hierarchical.json` (hierarchical support recovery). The $10^{10}$-shot reference is not used in Figures 2–5.
+
+### Bell-budget check
+
+On Linux or macOS:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python 3-qubits/structure_learning.py --frequency-case detuned --scan-shots 200000000 --trials 500 --seed 1234 --output 3-qubits/reproduced_bell_budget_detuned.json
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:OMP_NUM_THREADS = "1"
+python 3-qubits/structure_learning.py --frequency-case detuned --scan-shots 200000000 --trials 500 --seed 1234 --output 3-qubits/reproduced_bell_budget_detuned.json
+```
+
+The supplied `3-qubits/bell_budget_detuned.json` records 500 exact recoveries at $2\times10^8$ shots per window under the reference single-threaded environment. Budget scans save model parameters, seeds, runtime versions, platform and thread settings. These lower empirical Bell budgets do not meet the single-pass theorem's sufficient sample counts: `theorem_sample_budget_met` is `false`. They do not establish a uniform recovery guarantee for unknown Hamiltonians.
+
+### Hierarchical support recovery
+
+```bash
+python 3-qubits/run_all.py --structure-mode hierarchical --amplitude-thresholds 0.60 0.30 0.10 --output 3-qubits/results_detuned_hierarchical.json
+python 3-qubits/benchmark_hierarchy.py --trials 50 --first-seed 2000 --output 3-qubits/hierarchy_benchmark.json
+```
+
+Each round uses 35 proposal windows and 35 independent verification windows. Candidate checks use a binomial tail under the absent-term short-time probability bound, with Bonferroni allocation across candidates and windows. In the first two rounds, a verified term joins the support when its preliminary lower bound on $\max(|B_s|,|C_s|)$ reaches the current threshold. The final round uses $a_{\min}=0.10$ for the Bell design and admits all independently verified candidates.
+
+After each support update, the accumulated terms are estimated and used to compensate the next round. Ideal Pauli averaging can isolate a candidate before the entire support is known. The supplied run adds XII, IXX and ZXY in that order; the order follows the thresholds and can change with the model.
+
+The default budgets are $10^9$ Ramsey shots per quadrature and $10^{10}$ Bell shots per window, giving $2.10\times10^{12}$ Bell samples over the three rounds. The supplied 50 trials with seeds 2000–2049 all recover the support in the same order. This is an empirical hierarchical result under ideal control; the single-pass sufficient bound is not a correctness guarantee for every intermediate round. Use `--shots N` on the benchmark command to select another finite Ramsey budget.
+
+## Attenuation scan and Figure 5
+
+To rerun the scan separately without replacing the supplied inputs:
+
+```bash
+python 3-qubits/lambda_three_values_standalone.py --frequency-case detuned --target IXX --lambdas 0.05 0.075 0.10 0.15 0.20 0.30 0.40 0.60 --repeats 10 --seed 42 --output 3-qubits/reproduced_attenuation
+```
+
+The script uses $10^9$ simulated shots per Ramsey quadrature for preliminary estimation and refinement. The sampled preliminary estimates are held fixed across settings. Each setting uses ten searches with seeds 42–51 and a per-search design failure probability of 0.01.
+
+The supplied Figure 5 input is `3-qubits/lambda_three_results_detuned/`. The folder `3-qubits/lambda_three_results/` contains the commensurate-frequency comparison. Each scan folder contains `details.json` (settings and summary), `summary.csv` (one row per attenuation setting) and `trials.csv` (one row per trial), together with plots.
+
+A trial succeeds when the frequency lies within its designed bound and coefficient refinement completes. Truth-based frequency checks are offline numerical diagnostics, not estimator input. Failures and reasons are retained in the raw table; summary means use successful trials. All 80 supplied detuned trials succeed.
+
+Figure 5 uses eight attenuation settings and four panels:
+
+- (a) Mean frequency relative error and sample-SD error bars in blue; theoretical relative bound as a yellow dashed line.
+- (b) Mean refined $B$ relative error with sample-SD bars.
+- (c) Mean refined $C$ relative error with sample-SD bars and an independent vertical range.
+- (d) Mean total frequency-search ESU evolution time with sample-SD bars.
+
+The axes show computed points joined by straight segments, without smoothing. Horizontal axes are logarithmic; vertical axes are linear. Relative errors are percentages. Only `three_qubit_attenuation_curves` filenames are generated, in PNG, PDF and SVG.
+
+For trial $i$, total frequency-search ESU time is $\mathcal T_i=T_\omega Q_i$. At fixed attenuation, its mean is $T_\omega\overline Q$ and its sample standard deviation is $T_\omega s_Q$. This resource excludes the Bell and Ramsey stages. Per-query time, grid size and query count remain available in the numerical tables.
+
+Error bars represent **sample standard deviations** (`ddof=1`) across successful trials, conditional on the shared preliminary estimates. They are not confidence intervals, standard errors or theoretical bounds. They exclude variation from repeating the preliminary stage. Symmetric mean-minus-SD whiskers can extend below zero without implying negative observed errors. A single successful trial has no defined sample SD and is drawn without an error bar.
+
+| Attenuation | Mean frequency relative error | Mean $B$ relative error | Mean $C$ relative error | Mean total ESU time |
+|---:|---:|---:|---:|---:|
+| 0.05 | 0.0722191% | 0.00659101% | 0.0422982% | 464902 |
+| 0.075 | 0.0788953% | 0.00664104% | 0.0452272% | 212412 |
+| 0.10 | 0.102968% | 0.0072327% | 0.0592179% | 132257 |
+| 0.15 | 0.151114% | 0.00613519% | 0.0908351% | 84831.2 |
+| 0.20 | 0.141742% | 0.00123579% | 0.0812916% | 63623.4 |
+| 0.30 | 0.292214% | 0.000961392% | 0.176605% | 31394.2 |
+| 0.40 | 0.356409% | 0.00445393% | 0.206176% | 22293.2 |
+| 0.60 | 0.520234% | 0.00458762% | 0.288307% | 12357.3 |
+
+## Validation
+
+From the root, check the paper data and figure outputs:
+
+```bash
+python -m unittest test_paper_data
+```
+
+Run each learning suite in its own folder:
+
+```bash
+cd 1-qubit
+python -m unittest test_validation
+cd ../3-qubits
+python -m unittest test_validation
+cd ..
+```
+
+The suites cover finite Ramsey counts, static-term branches, reshaping with incomplete support, BBHT failure budgets, relative-error normalization, attenuation means/sample SDs, and default/standalone figure generation.
+
+## Version and reproducibility
+
+`VERSION` identifies this source layout. Keep it in the repository because the plotting entry point reads it. Saved result files retain the metadata of the runs that generated them; directory renaming and documentation changes do not rewrite historical run metadata. Main-run JSON files record numerical-library versions, seeds and Ramsey budgets in `run_metadata`; frequency records contain grid size, interrogation time, thresholds, QSP degree, attenuation and query counts.
+
+Upload the directory contents listed above as ordinary repository files, preserving subdirectories. Keep the supplied numerical data for figure reproduction. Python caches, local virtual environments, console logs and temporary rerun folders are excluded by `.gitignore`.
