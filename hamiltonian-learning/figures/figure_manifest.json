@@ -1,0 +1,63 @@
+{
+  "code_version": "2026.12.03-pra.1",
+  "input_mode": "archived",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "pillow": "13.0.0",
+    "font": "Liberation Serif"
+  },
+  "figures": {
+    "single_qubit_coefficient_bars.png": {
+      "number": 2,
+      "sha256": "308dba5117d2ecc047219780a7c4ffb4cc4e9b181601e45d9dec268ecc6ef480",
+      "inputs": [
+        {
+          "path": "1-qubit/results.json",
+          "sha256": "248b948263e699d18d94dec6e5b55c5afecb4c0aec525afe5a1153d282c2f054"
+        }
+      ]
+    },
+    "three_qubit_learning_combined.png": {
+      "number": 3,
+      "sha256": "9fa4a4dd4f0900fd343a1f392d38eb3fcbf95b3cd40a563975bcdb94aa70ce09",
+      "inputs": [
+        {
+          "path": "3-qubits/results_detuned.json",
+          "sha256": "c3ed9c2ec7fd04de2cc4e71b8961c028f1e3a16463335e1d5351189992e555bf"
+        }
+      ],
+      "panels": {
+        "a": "absolute frequency errors and bounds",
+        "b": "refined relative coefficient errors and bounds",
+        "c": "initial and refined relative coefficient errors"
+      },
+      "frequency_table": "three_qubit_frequency_table.csv"
+    },
+    "three_qubit_attenuation_curves.png": {
+      "number": 5,
+      "sha256": "9ebdbe7b2c7e2e62f72df9d2a7fe9d26728e7680680944e84dbeb24c6649a908",
+      "inputs": [
+        {
+          "path": "3-qubits/lambda_three_results_detuned/details.json",
+          "sha256": "100b671ada8ef60759959fd3f67bc40c0bb521b1f3c6d886c8aba15a0fdbf24a"
+        },
+        {
+          "path": "3-qubits/lambda_three_results_detuned/summary.csv",
+          "sha256": "85c77344ae84931739af82cbc58512b7b6e787bd8367983d3704b2b632037003"
+        },
+        {
+          "path": "3-qubits/lambda_three_results_detuned/trials.csv",
+          "sha256": "24d77e2af7e4211377328095cd068156c95ee17fc0de2667371bc70ca4096058"
+        }
+      ],
+      "error_bars": "sample standard deviation (ddof=1); conditional on shared preliminary estimates",
+      "panels": {
+        "a": "relative frequency, B and C errors and frequency error bound",
+        "b": "total frequency-search ESU evolution time"
+      }
+    }
+  }
+}
